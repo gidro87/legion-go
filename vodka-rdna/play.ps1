@@ -77,7 +77,7 @@ try {
     & (Join-Path $here 'scripts\get-runtimes.ps1') -Destination $here -Components Shaders
 } catch {
     $shaderDir = Join-Path $here 'shader-replace'
-    if (Test-Path -LiteralPath $shaderDir -PathType Container -and (Get-ChildItem -LiteralPath $shaderDir -Filter '*.dxil' -File -ErrorAction SilentlyContinue | Select-Object -First 1)) {
+    if ((Test-Path -LiteralPath $shaderDir -PathType Container) -and (Get-ChildItem -LiteralPath $shaderDir -Filter '*.dxil' -File -ErrorAction SilentlyContinue | Select-Object -First 1)) {
         Write-Warning "Could not check latest OG VODKA shaders ($($_.Exception.Message)); continuing with local shader-replace/."
     } else {
         throw
