@@ -1,0 +1,47 @@
+name: Package Legion Go VODKA add-on
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build ZIP
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP "LegionGo-VODKA-Addon"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item -Path "vodka-rdna/*" -Destination $stage -Recurse -Force
+          $zip = Join-Path $env:GITHUB_WORKSPACE "LegionGo-VODKA-Addon.zip"
+          if (Test-Path $zip) { Remove-Item $zip -Force }
+          Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -CompressionLevel Optimal
+          if (!(Test-Path $zip) -or (Get-Item $zip).Length -lt 1024) {
+            throw "ZIP package was not created correctly."
+          }
+          Get-FileHash $zip -Algorithm SHA256 | Format-List
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LegionGo-VODKA-Addon
+          path: LegionGo-VODKA-Addon.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release asset
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Legion Go VODKA Add-on ${{ github.ref_name }}
+          generate_release_notes: true
+          files: LegionGo-VODKA-Addon.zip
