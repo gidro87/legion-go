@@ -116,6 +116,10 @@ try {
     }
     Set-Content -LiteralPath $ini -Value $iniText -Encoding ASCII
 
+    # Mark success only after both official installers and proxy checks completed.
+    $state = [ordered]@{ NoExcuseFG = '1.7.0'; NoExcuseSR = '2.2.6'; UpscalingMode = 'FSR4- Lite'; InstalledUtc = [DateTime]::UtcNow.ToString('o') }
+    $state | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $here '.noexcuse-installed.json') -Encoding UTF8
+
     Write-Host ''
     Write-Host 'SUCCESS: both official NoExcuse installers completed.' -ForegroundColor Green
     Write-Host "NoExcuse-FG proxy: $fgProxy" -ForegroundColor Green
